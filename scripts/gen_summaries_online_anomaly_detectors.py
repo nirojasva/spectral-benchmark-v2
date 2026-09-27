@@ -20,31 +20,12 @@ def get_summary_config(mode, current_dir, output_dir):
     Returns the configuration for input directories and output file path
     based on the selected mode.
     """
-    if mode == 'sota_and_own_tuning_pds_pv':
+    if mode == 'sota_and_own_tuning_pds_pv_inv_score':
         logging.info("Selected Mode: Summarizing SOTA and Own Method Tuning (Public DS TAO+ PV DS DA)")
-        input_dirs = [
-            current_dir / "datasets" / "processed_sota_method_tuning_public_ds",
-            current_dir / "datasets" / "processed_sota_method_tuning_pv_ds",
-            current_dir / "datasets" / "processed_own_method_V2_tuning_public_ds",
-            current_dir / "datasets" / "processed_own_method_V2_tuning_pv_ds"
-        ]
-        output_file_path = output_dir / 'summary_results_sota_and_own_method_tuning_pds_and_pv.xlsx'
+
+        output_file_path = output_dir / 'summary_results_sota_and_own_method_tuning_pds_and_pv_inv_score.xlsx'
     
-    elif mode == 'sota_and_own_eval_pds_pv_bv3_bv4_bv5':
-        logging.info("Selected Mode: Summarizing SOTA and Own Method Evaluation (Public+PV DS BV3, BV4 and BV5)")
-        input_dirs = [
-            current_dir / "datasets" / "processed_sota_method_eval_public_ds",
-            current_dir / "datasets" / "processed_own_method_V2_eval_public_ds",
-            current_dir / "datasets" / "processed_sota_method_eval_public_v2_ds",
-            current_dir / "datasets" / "processed_own_method_V2_eval_public_v2_ds",
-            current_dir / "datasets" / "processed_sota_method_eval_pv_ds",
-            current_dir / "datasets" / "processed_own_method_V2_eval_pv_ds",
-            current_dir / "datasets" / "processed_sota_method_eval_pv_bv5_gtv2_ds",
-            current_dir / "datasets" / "processed_own_method_V2_eval_pv_bv5_gtv2_ds",
-        ]
-        output_file_path = output_dir / 'summary_results_sota_and_own_method_eval_pds_and_pv_bv3_bv4_bv5.xlsx'    
-    
-    elif mode == 'sota_and_own_eval_pds_pv_bv3_bv4':
+    elif mode == 'sota_and_own_eval_pds_pv_bv3_bv4_inv_score':
         logging.info("Selected Mode: Summarizing SOTA and Own Method Evaluation (Public+PV DS BV3 and BV4)")
         input_dirs = [
             current_dir / "datasets" / "processed_sota_method_eval_public_ds",
@@ -54,27 +35,9 @@ def get_summary_config(mode, current_dir, output_dir):
             current_dir / "datasets" / "processed_sota_method_eval_pv_ds",
             current_dir / "datasets" / "processed_own_method_V2_eval_pv_ds",
         ]
-        output_file_path = output_dir / 'summary_results_sota_and_own_method_eval_pds_and_pv_bv3_bv4.xlsx'  
+        output_file_path = output_dir / 'summary_results_sota_and_own_method_eval_pds_and_pv_bv3_bv4_inv_score.xlsx'  
     
-    elif mode == 'sota_and_own_eval_bv5_gtv2_w_current_pv':
-        logging.info("Selected Mode: Summarizing SOTA and Own Method Evaluation (Public+PV DS BV5 with and without Extra Feature: Current)")
-        input_dirs = [
-            current_dir / "datasets" / "processed_own_method_V2_with_ef_current_eval_pv_bv5_gtv2_ds",
-            current_dir / "datasets" / "processed_sota_method_with_ef_current_eval_pv_bv5_gtv2_ds",
-            current_dir / "datasets" / "processed_sota_method_eval_pv_bv5_gtv2_ds",
-            current_dir / "datasets" / "processed_own_method_V2_eval_pv_bv5_gtv2_ds",
-        ]
-        output_file_path = output_dir / 'summary_results_sota_and_own_method_eval_pv_bv5_with_current_gtv2_ds.xlsx'       
-    
-    elif mode == 'sota_mdragstream_and_own_eval_pds':
-        logging.info("Selected Mode: Summarizing SOTA, mDragstream and Own Method Evaluation (Public DS only)")
-        input_dirs = [
-            current_dir / "datasets" / "processed_sota_method_eval_public_ds",
-            current_dir / "datasets" / "processed_own_method_V2_eval_public_ds",
-            current_dir / "datasets" / "processed_sota_method_eval_public_ds_mdragstream",
-        ]
-        output_file_path = output_dir / 'summary_results_sota_mgragstream_and_own_method_eval_public_ds.xlsx'    
-        
+
     elif mode == 'test':
         logging.info("Selected Mode: Summarizing Test directories")
         input_dirs = [
@@ -102,7 +65,9 @@ def process_group(group, file_name, iteration, method, mwp, tw, p_window_size):
 
         
         # Inverting HStree score depending on version of Capymoa (invert if v0.9.0-v0.11.0) 
-        if method in ["HStree", "SFHStree", "MFHStree"]: 
+        # Inverting RSHash since implementation in pysad gives normal points to higuer scores (density).
+        # Inverting EStorm since implementation in pysad gives normal points to higuer scores (% of normal neighbours in radius).
+        if method in ["HStree", "SFHStree", "MFHStree","RSHash", "SFRSHash", "EStorm", "SFEStorm"]: 
             direction = 'inverse'
         else:
             direction = 'direct'
@@ -110,9 +75,12 @@ def process_group(group, file_name, iteration, method, mwp, tw, p_window_size):
         
         roc_auc, pr_auc, max_f1, metrics, roc_auc_wtd, pr_auc_wtd, max_f1_wtd, pct_detection, pct_false_positives, tn, fp, fn, tp, best_threshold = calculate_performance_metrics(group, "ground_truth", "cleaned_score", t_window_size=tw, score_direction=direction)
         
-        
-        scenario = file_name.split("_")[0]
-        name = file_name.split("_")[1]
+        if "_OC_" in file_name or "FP" in file_name:#conditional for comparisons of evaluation with just extra features
+            scenario = file_name.split("_")[0] + file_name.split("_")[2]
+            name = file_name.split("_")[1] + file_name.split("_")[2]
+        else:
+            scenario = file_name.split("_")[0]
+            name = file_name.split("_")[1]
 
         # Extract all metrics safely
         return {
@@ -231,11 +199,8 @@ def main():
     
     # Define the available experiment modes
     modes = [
-        'sota_and_own_tuning_pds_pv',
-        'sota_and_own_eval_pds_pv_bv3_bv4_bv5',
-        'sota_and_own_eval_pds_pv_bv3_bv4', 
-        'sota_mdragstream_and_own_eval_pds',  
-        'sota_and_own_eval_bv5_gtv2_w_current_pv',    
+        'sota_and_own_tuning_pds_pv_inv_score',
+        'sota_and_own_eval_pds_pv_bv3_bv4_inv_score',
         'test'
     ]
     

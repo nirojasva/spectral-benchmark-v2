@@ -1,71 +1,20 @@
+# Virtual Environments
 env_spectra/
 env_analysis/
 env_dragstream/
-datasets/processed/
-datasets/processed_sota_method_tuning_public_ds/
-datasets/processed_sota_method_tuning_pv_ds/
-datasets/processed_sota_method_tuning_public_ds (copy)/
-datasets/processed_sota_method_tuning_pv_ds (copy)/
-datasets/processed_tuning_test/
-datasets/processed_sota_method_eval_public_ds/
-datasets/processed_sota_method_eval_pv_ds/
-datasets/processed_sota_method_eval_public_ds (copy)/
-datasets/processed_sota_method_eval_pv_ds (copy)/
-datasets/processed_sota_method_eval_pv_bv5_gtv2_ds/
-datasets/processed_sota_method_with_ef_current_eval_pv_bv5_gtv2_ds/
-datasets/processed_eval_test/
-datasets/processed_eval_test_with_ef/
-datasets/processed_eval_test_with_ef_current/
-datasets/processed_own_method_tuning_pv_ds/
-datasets/processed_own_method_V2_tuning_pv_ds/
-datasets/processed_own_method_tuning_public_ds/
-datasets/processed_own_method_V2_tuning_public_ds/
-datasets/processed_own_method_eval_pv_ds/
-datasets/processed_own_method_V2_eval_pv_ds/
-datasets/processed_own_method_eval_public_ds/
-datasets/processed_own_method_V2_eval_public_ds/
-datasets/processed_own_method_V2_eval_pv_bv5_gtv2_ds/
-datasets/processed_own_method_V2_eval_pv_gtv2_ds
-datasets/processed_sota_method_eval_pv_gtv2_ds
-datasets/processed_own_method_V2_with_ef_current_eval_pv_bv5_gtv2_ds/
-datasets/processed_own_method_V2_eval_pv_ds (copy)/
-datasets/processed_sota_method_eval_public_ds_mdragstream/
-datasets/processed_own_method_V2_eval_public_v2_ds
-datasets/processed_sota_method_eval_public_v2_ds
-datasets/raw/ScenariosV3/
-datasets/raw/ScenariosV3_lite/
-datasets/raw/ScenariosV4/
-datasets/raw/ScenariosV4_lite/
-datasets/raw/ScenariosV5/
-datasets/raw/ScenariosV5_Robustness/
-datasets/raw/ScenariosV5_lite/
-datasets/raw/TSB-AD-M/
-datasets/raw/TSB-AD-M-lite-v2/
-datasets/raw/TSB-AD-U/
-datasets/raw/TSB-AD-M-lite/
-datasets/raw/TSB-AD-U-lite/
-datasets/raw/test/
 
-/sota_pv_tuning.log
-/sota_pds_tuning.log
-/sota_pv_eval.log
-/sota_pds_eval.log
-/sota_pds_pv_summary.log
-/sota_eval_pv_summary.log
-/sota_tuning_pds_pv_summary.log
-/sota_pv_ta3.log
-/sota_and_own_tuning_pds_pv.log
-/sota_and_own_eval_pds_pv.log
-/own_tuning_pds_pv.log
+# Processed Datasets (excluding raw and summaries)
+datasets/processed*
+datasets/raw
+
+# Logs and Output Files
+*.log
 /nohup.out
-
 /console_log_online_ad_pv_ds.txt
 /ablation_results.txt
-
 ablation_results.txt
-scripts/__pycache__
-scripts/*.pyc
+
+# Python Cache
 __pycache__/
+*/__pycache__/
 *.pyc
-
-
